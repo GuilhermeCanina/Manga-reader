@@ -1,92 +1,72 @@
-/* Estilos globais */
-body {
-    font-family: 'Arial', sans-serif;
-    background-color: #f8f8f8;
-    margin: 0;
-    padding: 0;
-  }
-  
-  /* Contêiner principal da página */
-  .home-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 20px;
-  }
-  
-  /* Estilo do banner */
-  .banner {
-    background-color: #6e4bc8;
-    color: white;
-    padding: 40px;
-    text-align: center;
-  }
-  
-  .banner h1 {
-    font-size: 36px;
-    margin: 0;
-  }
-  
-  .banner p {
-    font-size: 18px;
-  }
-  
-  /* Estilo da seção de recomendações e novidades */
-  .recommendations, .latest {
-    margin-top: 40px;
-  }
-  
-  .recommendations h2, .latest h2 {
-    font-size: 24px;
-    color: #333;
-  }
-  
-  /* Estilo da lista de mangás */
-  .manga-list {
-    display: flex;
-    gap: 20px;
-    flex-wrap: wrap;
-  }
-  
-  .manga-item {
-    width: 150px;
-    text-align: center;
-  }
-  
-  .manga-item img {
-    width: 100%;
-    border-radius: 8px;
-  }
-  
-  .manga-item p {
-    margin-top: 10px;
-    font-size: 14px;
-    color: #555;
-  }
-  
-.banner {
+.hero {
   position: relative;
-  width: 100%;
-  height: 300px;
-  background-size: cover;
-  background-position: center;
   display: flex;
   align-items: flex-end;
-  text-decoration: none;
-  color: white;
+  gap: 1.75rem;
+  min-height: 340px;
+  padding: 2rem;
+  border-radius: 18px;
+  overflow: hidden;
+  color: #fff;
+  isolation: isolate;
 }
 
-.banner-info {
-  background-color: rgba(0, 0, 0, 0.6);
-  width: 100%;
-  padding: 20px;
+.hero-bg {
+  position: absolute;
+  inset: -40px;
+  z-index: -2;
+  background-size: cover;
+  background-position: center 25%;
+  filter: blur(28px) brightness(0.55);
+  transform: scale(1.1);
 }
 
-.banner-info h1 {
-  font-size: 2.5rem;
-  margin: 0;
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent 70%);
 }
 
-.banner-info p {
-  margin: 0;
-  font-size: 1.2rem;
+.hero-cover {
+  width: 190px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+  flex-shrink: 0;
+}
+
+.hero-info h1 {
+  margin: 0.6rem 0;
+  font-size: clamp(1.6rem, 4vw, 2.6rem);
+}
+
+.hero-info .tag {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+.hero-description {
+  max-width: 720px;
+  margin: 0.9rem 0 0;
+  color: rgba(255, 255, 255, 0.85);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (max-width: 600px) {
+  .hero {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.25rem;
+  }
+
+  .hero-cover {
+    width: 120px;
+  }
 }

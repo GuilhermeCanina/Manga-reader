@@ -1,46 +1,75 @@
-# Getting Started with Create React App
+# 漫画 Manga Reader
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Leitor de mangás web feito com **React + TypeScript** que consome a API pública da
+[MangaDex](https://api.mangadex.org/docs/). Permite explorar o catálogo, ver detalhes
+das obras, ler capítulos no navegador e montar uma biblioteca pessoal.
 
-## Available Scripts
+## Funcionalidades
 
-In the project directory, you can run:
+- **Início**: obra em destaque, mangás mais populares e atualizados recentemente
+- **Explorar**: busca por título (com debounce), ordenação e paginação. O estado fica na URL, então dá pra compartilhar a busca
+- **Detalhes**: capa, autor, status, gêneros, sinopse e lista de capítulos paginada, com filtro por idioma (PT-BR / EN) e ordenação
+- **Leitor**:
+  - rolagem contínua ou página única (com navegação por teclado ou clique)
+  - ajuste à largura ou à altura
+  - leitura da direita para a esquerda
+  - modo economia de dados
+  - navegação entre capítulos anterior e próximo
+- **Biblioteca**: favoritos salvos no `localStorage`, com "continuar de onde parou"
+- **Opções**: tema claro/escuro, idioma preferido e economia de dados (persistidos)
+- Estados de carregamento (skeletons), erro com "tentar novamente" e layout responsivo
 
-### `npm start`
+## Arquitetura
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+```
+api/                      Funções serverless (Vercel)
+  _lib/proxy.js           Lógica do proxy, compartilhada com o dev server
+  md/[...path].js         /api/md/*   → https://api.mangadex.org/*
+  image.js                /api/image  → capas e páginas (hosts da MangaDex permitidos)
+src/
+  services/mangaService.ts  Camada de acesso à API: tipagem, mapeamento e endpoints
+  contexts/ThemeContext.tsx Preferências globais (tema, idioma, economia de dados)
+  components/               Páginas e componentes de UI
+  setupProxy.js             Reaproveita o proxy em `npm start`
+```
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+### Por que um proxy próprio?
 
-### `npm test`
+A MangaDex não aceita chamadas feitas direto do navegador a partir de outros domínios
+(CORS), exige um `User-Agent` identificável e protege as capas contra *hotlink*. Por isso
+o front-end nunca chama a MangaDex diretamente. Tudo passa por funções serverless que
+definem os headers corretos, aplicam cache (`s-maxage`) e só repassam imagens de hosts
+da MangaDex, para não virar um proxy aberto.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+As páginas dos capítulos vêm dos servidores **MangaDex@Home**. O leitor tenta carregá-las
+direto e, se falhar, usa o proxy de imagem como fallback.
 
-### `npm run build`
+## Rodando localmente
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```bash
+npm install
+npm start
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Acesse http://localhost:3000. O `src/setupProxy.js` faz o mesmo papel das funções
+serverless durante o desenvolvimento, sem precisar de nenhuma configuração extra.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Outros comandos:
 
-### `npm run eject`
+```bash
+npm test     # testes (Jest + Testing Library)
+npm run build
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+## Deploy
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+Pronto para a **Vercel**: importe o repositório e a pasta `api/` vira funções serverless
+automaticamente. O `vercel.json` cuida do fallback de rotas do SPA.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+## Tecnologias
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+React 18 · TypeScript · React Router 6 · Axios · CSS com variáveis (tema claro/escuro) · Vercel Serverless Functions
 
-## Learn More
+---
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
+Dados e imagens fornecidos pela [MangaDex](https://mangadex.org). Projeto pessoal, sem fins lucrativos.

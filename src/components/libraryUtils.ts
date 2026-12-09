@@ -1,44 +1,40 @@
-import axios from 'axios';
-
-interface Manga {
+// Biblioteca pessoal salva no localStorage do navegador.
+export interface LibraryEntry {
   id: string;
   title: string;
   coverUrl: string;
+  addedAt: number;
+  lastChapterId?: string;
+  lastChapterLabel?: string;
 }
 
-export const addToLibrary = async (manga: Manga) => {
-  let library = JSON.parse(localStorage.getItem('library') || '[]');
+const KEY = 'manga-reader:library';
 
-  // Verificar se a URL da capa está vazia e buscar na API se necessário
-  if (!manga.coverUrl) {
-    const coverFileName = await getCoverUrl(manga.id);
-    manga.coverUrl = `https://uploads.mangadex.org/covers/${manga.id}/${coverFileName}`;
-  }
-
-  if (!library.some((item: Manga) => item.id === manga.id)) {
-    library.push(manga);
-    localStorage.setItem('library', JSON.stringify(library));
+export const getLibrary = (): LibraryEntry[] => {
+  try {
+    return JSON.parse(localStorage.getItem(KEY) || '[]');
+  } catch {
+    return [];
   }
 };
 
-// Função auxiliar para buscar o nome da capa na API do MangaDex
-const getCoverUrl = async (mangaId: string): Promise<string> => {
-  const response = await axios.get(`https://api.mangadex.org/manga/${mangaId}`);
-  const coverFileName = response.data.data.relationships.find((rel: any) => rel.type === 'cover_art')?.attributes.fileName;
-  return coverFileName;
+const save = (library: LibraryEntry[]) => localStorage.setItem(KEY, JSON.stringify(library));
+
+export const isInLibrary = (id: string) => getLibrary().some((m) => m.id === id);
+
+export const addToLibrary = (manga: Omit<LibraryEntry, 'addedAt'>) => {
+  const library = getLibrary();
+  if (!library.some((m) => m.id === manga.id)) save([{ ...manga, addedAt: Date.now() }, ...library]);
 };
 
-export const removeFromLibrary = (id: string) => {
-  let library = JSON.parse(localStorage.getItem('library') || '[]');
-  library = library.filter((manga: Manga) => manga.id !== id);
-  localStorage.setItem('library', JSON.stringify(library));
-};
+export const removeFromLibrary = (id: string) => save(getLibrary().filter((m) => m.id !== id));
 
-export const isInLibrary = (id: string): boolean => {
-  const library = JSON.parse(localStorage.getItem('library') || '[]');
-  return library.some((manga: Manga) => manga.id === id);
-};
-
-export const getLibrary = (): Manga[] => {
-  return JSON.parse(localStorage.getItem('library') || '[]');
+/** Registra o último capítulo lido (só para mangás que estão na biblioteca). */
+export const markAsRead = (mangaId: string, chapterId: string, label: string) => {
+  const library = getLibrary();
+  const entry = library.find((m) => m.id === mangaId);
+  if (!entry) return;
+  entry.lastChapterId = chapterId;
+  entry.lastChapterLabel = label;
+  save(library);
 };

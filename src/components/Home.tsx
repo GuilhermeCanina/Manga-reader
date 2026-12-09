@@ -1,86 +1,63 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import axios from 'axios';
+import { listMangas } from '../services/mangaService';
+import { useTheme } from '../contexts/ThemeContext';
+import { ErrorState, MangaCard, SkeletonGrid, useAsync } from './common';
 import './Home.css';
 
-interface Manga {
-  id: string;
-  title: string;
-  coverUrl: string;
-  genres: string[];
-}
-
 const Home: React.FC = () => {
-  const [featuredManga, setFeaturedManga] = useState<Manga | null>(null);
-  const [recommendedMangas, setRecommendedMangas] = useState<Manga[]>([]);
+  const { language } = useTheme();
 
-  // Função para buscar dados de mangás populares
-  const fetchMangas = async () => {
-    try {
-      const response = await axios.get('https://api.mangadex.org/manga', {
-        params: {
-          limit: 10,
-          includes: ['cover_art', 'genre'],
-          order: { followedCount: 'desc' }, 
-        },
-      });
+  const popular = useAsync(() => listMangas({ order: 'followedCount', limit: 18, language }), [language]);
+  const latest = useAsync(() => listMangas({ order: 'latestUploadedChapter', limit: 12, language }), [language]);
 
-      const mangas = response.data.data.map((mangaData: any) => {
-        const attributes = mangaData.attributes;
-
-        const title =
-          attributes.title['ja-ro'] ||
-          attributes.title.en ||
-          attributes.title.jp ||
-          'Título Desconhecido';
-
-        const coverFileName = mangaData.relationships.find(
-          (rel: any) => rel.type === 'cover_art'
-        )?.attributes?.fileName;
-
-        return {
-          id: mangaData.id,
-          title,
-          coverUrl: `https://uploads.mangadex.org/covers/${mangaData.id}/${coverFileName}.256.jpg`,
-          genres: attributes.tags.map((tag: any) => tag.attributes.name.en),
-        };
-      });
-
-      
-      setFeaturedManga(mangas[Math.floor(Math.random() * mangas.length)]);
-      setRecommendedMangas(mangas);
-    } catch (error) {
-      console.error('Erro ao buscar mangás populares:', error);
-    }
-  };
-
-  useEffect(() => {
-    fetchMangas();
-  }, []);
+  const featured = popular.data?.items[0];
 
   return (
-    <div className="home-container">
-     
-      {featuredManga && (
-        <Link to={`/manga/${featuredManga.id}`} className="banner" style={{ backgroundImage: `url(${featuredManga.coverUrl})` }}>
-          <div className="banner-info">
-            <h1>{featuredManga.title}</h1>
-            <p>Gêneros: {featuredManga.genres.join(', ')}</p>
+    <div className="page home">
+      {featured && (
+        <Link to={`/manga/${featured.id}`} className="hero">
+          <div className="hero-bg" style={{ backgroundImage: `url(${featured.coverUrl})` }} />
+          <img className="hero-cover" src={featured.coverUrl} alt={featured.title} />
+          <div className="hero-info">
+            <span className="badge">Em destaque</span>
+            <h1>{featured.title}</h1>
+            <div className="tags">
+              {featured.tags.slice(0, 5).map((tag) => (
+                <span key={tag} className="tag">
+                  {tag}
+                </span>
+              ))}
+            </div>
+            <p className="hero-description">{featured.description}</p>
           </div>
         </Link>
       )}
 
-      
       <section>
-        <h2>Recomendados</h2>
-        <div className="manga-grid">
-          {recommendedMangas.map((manga) => (
-            <Link to={`/manga/${manga.id}`} key={manga.id} className="manga-card">
-              <img src={manga.coverUrl} alt={manga.title} />
-              <p>{manga.title}</p>
-            </Link>
-          ))}
-        </div>
+        <h2>Mais populares</h2>
+        {popular.loading && <SkeletonGrid />}
+        {popular.error && <ErrorState message={popular.error} onRetry={popular.retry} />}
+        {popular.data && (
+          <div className="manga-grid">
+            {popular.data.items.slice(1).map((manga) => (
+              <MangaCard key={manga.id} id={manga.id} title={manga.title} cover={manga.coverThumbUrl} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section>
+        <h2>Atualizados recentemente</h2>
+        {latest.loading && <SkeletonGrid count={6} />}
+        {latest.error && <ErrorState message={latest.error} onRetry={latest.retry} />}
+        {latest.data && (
+          <div className="manga-grid">
+            {latest.data.items.map((manga) => (
+              <MangaCard key={manga.id} id={manga.id} title={manga.title} cover={manga.coverThumbUrl} />
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

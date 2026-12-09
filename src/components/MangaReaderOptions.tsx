@@ -1,45 +1,41 @@
-import React, { useState } from 'react';
+import React from 'react';
 import './MangaReaderOptions.css';
 
-interface MangaReaderOptionsProps {
-  onChangeOption: (option: 'fitHeight' | 'leftToRight' | 'longStrip' | 'headerHidden', value: boolean) => void;
+export interface ReaderOptions {
+  mode: 'long-strip' | 'single';
+  fit: 'width' | 'height';
+  rightToLeft: boolean;
 }
 
-const MangaReaderOptions: React.FC<MangaReaderOptionsProps> = ({ onChangeOption }) => {
-  const [options, setOptions] = useState({
-    fitHeight: true,
-    leftToRight: false,
-    longStrip: false,
-    headerHidden: false,
-  });
+export const defaultReaderOptions: ReaderOptions = { mode: 'long-strip', fit: 'width', rightToLeft: false };
 
-  const handleOptionChange = (option: 'fitHeight' | 'leftToRight' | 'longStrip' | 'headerHidden') => {
-    setOptions((prevOptions) => {
-      const newOptions = {
-        ...prevOptions,
-        [option]: !prevOptions[option],
-      };
-      onChangeOption(option, newOptions[option]);
-      return newOptions;
-    });
-  };
+interface Props {
+  options: ReaderOptions;
+  dataSaver: boolean;
+  onChange: (options: ReaderOptions) => void;
+  onToggleDataSaver: () => void;
+}
 
-  return (
-    <div className="manga-reader-options">
-      <button onClick={() => handleOptionChange('fitHeight')}>
-        {options.fitHeight ? 'Fit Width' : 'Fit Height'}
+const MangaReaderOptions: React.FC<Props> = ({ options, dataSaver, onChange, onToggleDataSaver }) => (
+  <div className="reader-options">
+    <button
+      className="btn"
+      onClick={() => onChange({ ...options, mode: options.mode === 'single' ? 'long-strip' : 'single' })}
+    >
+      {options.mode === 'single' ? '📄 Página única' : '📜 Rolagem contínua'}
+    </button>
+    <button className="btn" onClick={() => onChange({ ...options, fit: options.fit === 'width' ? 'height' : 'width' })}>
+      {options.fit === 'width' ? '↔ Ajustar à largura' : '↕ Ajustar à altura'}
+    </button>
+    {options.mode === 'single' && (
+      <button className="btn" onClick={() => onChange({ ...options, rightToLeft: !options.rightToLeft })}>
+        {options.rightToLeft ? '← Direita p/ esquerda' : '→ Esquerda p/ direita'}
       </button>
-      <button onClick={() => handleOptionChange('leftToRight')}>
-        {options.leftToRight ? 'Right to Left' : 'Left to Right'}
-      </button>
-      <button onClick={() => handleOptionChange('longStrip')}>
-        {options.longStrip ? 'Single Page' : 'Long Strip'}
-      </button>
-      <button onClick={() => handleOptionChange('headerHidden')}>
-        {options.headerHidden ? 'Show Header' : 'Hide Header'}
-      </button>
-    </div>
-  );
-};
+    )}
+    <button className={`btn ${dataSaver ? 'btn-primary' : ''}`} onClick={onToggleDataSaver}>
+      {dataSaver ? '🪶 Economia de dados' : '🖼 Qualidade original'}
+    </button>
+  </div>
+);
 
 export default MangaReaderOptions;

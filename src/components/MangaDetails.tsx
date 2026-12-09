@@ -1,116 +1,161 @@
-import React, { useState, useEffect } from 'react';
-import axios from 'axios';
-import { useParams, Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { getChapters, getManga, Language } from '../services/mangaService';
+import { useTheme } from '../contexts/ThemeContext';
+import { addToLibrary, getLibrary, isInLibrary, removeFromLibrary } from './libraryUtils';
+import { ErrorState, Spinner, useAsync } from './common';
 import './MangaDetails.css';
-import { addToLibrary, removeFromLibrary, isInLibrary } from './libraryUtils';
-import MangaReader from './MangaReader';
+
+const CHAPTERS_PER_PAGE = 50;
+
+const chapterLabel = (c: { chapter: string | null; volume: string | null; title: string | null }) => {
+  const number = c.chapter ? `Cap. ${c.chapter}` : 'Oneshot';
+  const volume = c.volume ? `Vol. ${c.volume} · ` : '';
+  return `${volume}${number}${c.title ? ` — ${c.title}` : ''}`;
+};
 
 const MangaDetails: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
-  const [manga, setManga] = useState<any>(null);
-  const [chapters, setChapters] = useState<any[]>([]);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalChapters, setTotalChapters] = useState(0);
-  const [inLibrary, setInLibrary] = useState<boolean>(false);
-
-  const chaptersPerPage = 25;
+  const { id = '' } = useParams<{ id: string }>();
+  const settings = useTheme();
+  const [language, setLanguage] = useState<Language>(settings.language);
+  const [page, setPage] = useState(1);
+  const [order, setOrder] = useState<'asc' | 'desc'>('asc');
+  const [inLibrary, setInLibrary] = useState(() => isInLibrary(id));
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
-    const fetchMangaDetails = async () => {
-      try {
-        const response = await axios.get(`https://api.mangadex.org/manga/${id}`, {
-          params: {
-            includes: ['cover_art'],
-          },
-        });
-        setManga(response.data.data);
-      } catch (error) {
-        console.error('Erro ao buscar os detalhes do mangá:', error);
-      }
-    };
+    setPage(1);
+    setInLibrary(isInLibrary(id));
+  }, [id]);
 
-    const fetchChapters = async () => {
-      try {
-        const response = await axios.get('https://api.mangadex.org/chapter', {
-          params: {
-            manga: id,
-            translatedLanguage: ['pt-br'],
-            limit: chaptersPerPage,
-            offset: (currentPage - 1) * chaptersPerPage,
-          },
-        });
-        setChapters(response.data.data);
-        setTotalChapters(response.data.total);
-      } catch (error) {
-        console.error('Erro ao buscar os capítulos do mangá:', error);
-      }
-    };
-
-    if (id) {
-      fetchMangaDetails();
-      fetchChapters();
-      setInLibrary(isInLibrary(id));
-    }
-  }, [id, currentPage]);
-
-  const handleLibraryToggle = async () => {
-    if (id && manga) {
-      const coverFileName = manga.relationships.find((rel: any) => rel.type === 'cover_art')?.attributes.fileName;
-      const coverUrl = coverFileName
-        ? `https://uploads.mangadex.org/covers/${manga.id}/${coverFileName}`
-        : '';
-      
-      if (inLibrary) {
-        removeFromLibrary(id);
-      } else {
-        await addToLibrary({ id, title: manga.attributes.title.en, coverUrl });
-      }
-      setInLibrary(!inLibrary);
-    }
+  const changeLanguage = (value: Language) => {
+    setLanguage(value);
+    setPage(1);
   };
 
-  if (!manga) {
-    return <div>Carregando...</div>;
-  }
+  const manga = useAsync(() => getManga(id), [id]);
+  const chapters = useAsync(
+    () => getChapters(id, { language, order, limit: CHAPTERS_PER_PAGE, offset: (page - 1) * CHAPTERS_PER_PAGE }),
+    [id, language, order, page]
+  );
 
-  const coverFileName = manga.relationships.find((rel: any) => rel.type === 'cover_art')?.attributes.fileName;
-  const coverUrl = coverFileName
-    ? `https://uploads.mangadex.org/covers/${manga.id}/${coverFileName}`
-    : '';
+  if (manga.loading) return <Spinner />;
+  if (manga.error || !manga.data) return <ErrorState message={manga.error || 'Mangá não encontrado.'} onRetry={manga.retry} />;
 
-  const totalPages = Math.ceil(totalChapters / chaptersPerPage);
+  const m = manga.data;
+  const lastRead = getLibrary().find((entry) => entry.id === id);
+  const totalPages = chapters.data ? Math.ceil(chapters.data.total / CHAPTERS_PER_PAGE) : 0;
+
+  const toggleLibrary = () => {
+    if (inLibrary) removeFromLibrary(id);
+    else addToLibrary({ id, title: m.title, coverUrl: m.coverThumbUrl });
+    setInLibrary(!inLibrary);
+  };
 
   return (
-    <div className="manga-details-container">
-      <img src={coverUrl} alt={manga.attributes.title.en} className="cover-image" />
-      <h1>{manga.attributes.title.en}</h1>
-      <p>{manga.attributes.description.en}</p>
-      <button onClick={handleLibraryToggle}>
-        {inLibrary ? 'Remover da Biblioteca' : 'Adicionar à Biblioteca'}
-      </button>
-      <h2>Capítulos</h2>
-      <ul className="chapter-list">
-        {chapters.map((chapter) => (
-          <li key={chapter.id} className="chapter-item">
-            <Link to={`/manga/${id}/chapter/${chapter.id}`}>
-              {chapter.attributes.title || `Capítulo ${chapter.attributes.chapter}`}
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <div className="pagination">
-        {Array.from({ length: totalPages }, (_, index) => (
-          <button
-            key={index + 1}
-            onClick={() => setCurrentPage(index + 1)}
-            className={index + 1 === currentPage ? 'active' : ''}
-          >
-            {index + 1}
-          </button>
-        ))}
+    <div className="page details">
+      <div className="details-backdrop" style={{ backgroundImage: `url(${m.coverUrl})` }} />
+
+      <div className="details-header">
+        <img src={m.coverUrl} alt={m.title} className="details-cover" />
+        <div className="details-info">
+          <h1>{m.title}</h1>
+          <p className="muted">
+            {m.author} · {m.status}
+            {m.year ? ` · ${m.year}` : ''}
+          </p>
+          <div className="tags">
+            {m.tags.map((tag) => (
+              <span key={tag} className="tag">
+                {tag}
+              </span>
+            ))}
+          </div>
+          <div className="details-actions">
+            <button className={`btn ${inLibrary ? '' : 'btn-primary'}`} onClick={toggleLibrary}>
+              {inLibrary ? '✓ Na biblioteca' : '+ Adicionar à biblioteca'}
+            </button>
+            {lastRead?.lastChapterId && (
+              <Link className="btn btn-primary" to={`/manga/${id}/chapter/${lastRead.lastChapterId}`}>
+                Continuar: {lastRead.lastChapterLabel}
+              </Link>
+            )}
+            <a className="btn" href={`https://mangadex.org/title/${id}`} target="_blank" rel="noreferrer">
+              Ver na MangaDex ↗
+            </a>
+          </div>
+          {m.description && (
+            <p className={`details-description ${expanded ? 'expanded' : ''}`} onClick={() => setExpanded(!expanded)}>
+              {m.description}
+            </p>
+          )}
+        </div>
       </div>
+
+      <section>
+        <div className="chapters-header">
+          <h2>Capítulos {chapters.data && <span className="muted">({chapters.data.total})</span>}</h2>
+          <div className="chapters-controls">
+            <select className="input select" value={language} onChange={(e) => changeLanguage(e.target.value as Language)}>
+              <option value="pt-br">Português (BR)</option>
+              <option value="en">Inglês</option>
+            </select>
+            <button className="btn" onClick={() => {
+                setOrder(order === 'asc' ? 'desc' : 'asc');
+                setPage(1);
+              }}>
+              {order === 'asc' ? '↑ Mais antigos' : '↓ Mais recentes'}
+            </button>
+          </div>
+        </div>
+
+        {chapters.loading && <Spinner label="Carregando capítulos..." />}
+        {chapters.error && <ErrorState message={chapters.error} onRetry={chapters.retry} />}
+        {chapters.data && !chapters.loading && chapters.data.items.length === 0 && (
+          <p className="muted">
+            Nenhum capítulo disponível neste idioma.{' '}
+            {language === 'pt-br' && (
+              <button className="link-button" onClick={() => changeLanguage('en')}>
+                Ver capítulos em inglês
+              </button>
+            )}
+          </p>
+        )}
+        {chapters.data && !chapters.loading && (
+          <ul className="chapter-list">
+            {chapters.data.items.map((chapter) => (
+              <li key={chapter.id}>
+                <Link
+                  to={`/manga/${id}/chapter/${chapter.id}`}
+                  className={`chapter-item ${lastRead?.lastChapterId === chapter.id ? 'last-read' : ''}`}
+                >
+                  <span>{chapterLabel(chapter)}</span>
+                  <span className="muted chapter-meta">
+                    {chapter.group} · {new Date(chapter.publishedAt).toLocaleDateString('pt-BR')}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {totalPages > 1 && (
+          <div className="pagination">
+            <button className="btn" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+              ← Anterior
+            </button>
+            <span>
+              Página {page} de {totalPages}
+            </span>
+            <button className="btn" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>
+              Próxima →
+            </button>
+          </div>
+        )}
+      </section>
     </div>
   );
 };
 
+export { chapterLabel };
 export default MangaDetails;

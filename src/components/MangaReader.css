@@ -1,26 +1,60 @@
-.manga-reader {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-  
-  .image-size-selector {
-    margin-bottom: 20px;
-  }
-  
-  .manga-page {
-    margin-bottom: 20px;
-  }
-  
-  .manga-page.small {
-    width: 50%;
-  }
-  
-  .manga-page.medium {
-    width: 70%;
-  }
-  
-  .manga-page.large {
-    width: 100%;
-  }
-  
+.reader {
+  max-width: none;
+  padding-top: 1rem;
+}
+
+.reader-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 1.25rem;
+  text-align: center;
+}
+
+.reader-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.reader-header p {
+  margin: 0 0 0.75rem;
+}
+
+.reader-pages {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.reader-page {
+  user-select: none;
+}
+
+.fit-width .reader-page {
+  width: 100%;
+  max-width: 900px;
+}
+
+.fit-height .reader-page {
+  max-height: calc(100vh - 70px);
+  width: auto;
+}
+
+.mode-single .reader-page {
+  cursor: pointer;
+}
+
+.reader-counter {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+}
+
+.reader-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
