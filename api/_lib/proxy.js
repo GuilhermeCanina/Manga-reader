@@ -22,21 +22,32 @@ function send(res, status, body, headers = {}) {
 /** /api/md/<caminho>?<query> -> https://api.mangadex.org/<caminho>?<query> */
 async function handleApi(req, res) {
   try {
-    const raw = req.url || '/';
-    const [pathPart, query = ''] = raw.split('?');
-    const path = pathPart.replace(/^\/api\/md/, '') || '/';
+    const url = new URL(req.url || '/', 'http://localhost');
+
+    // Na Vercel, a rota catch-all (api/md/[...path].js) pode chegar como
+    // /api/md/[...path]?path=manga&path=<id> — o caminho real vem no parâmetro.
+    const injected = url.searchParams.getAll('path').concat(url.searchParams.getAll('...path'));
+    let path = url.pathname.replace(/^\/api\/md/, '');
+    if (!path || path === '/' || path.includes('[')) path = `/${injected.join('/')}`;
+
+    // Não repassa à MangaDex o parâmetro injetado pela Vercel (ela recusa parâmetros desconhecidos).
+    url.searchParams.delete('path');
+    url.searchParams.delete('...path');
+    const query = url.searchParams.toString();
 
     const upstream = await fetch(`${API_ORIGIN}${path}${query ? `?${query}` : ''}`, {
       headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' },
     });
 
     const body = Buffer.from(await upstream.arrayBuffer());
+    if (!upstream.ok) console.error(`[mangadex] ${upstream.status} ${path}?${query}`, body.toString().slice(0, 500));
     send(res, upstream.status, body, {
       'Content-Type': upstream.headers.get('content-type') || 'application/json',
       'Cache-Control': upstream.ok ? 'public, s-maxage=300, stale-while-revalidate=600' : 'no-store',
     });
   } catch (error) {
-    send(res, 502, JSON.stringify({ result: 'error', message: 'Falha ao contatar a MangaDex' }), {
+    console.error('[mangadex] falha no proxy', error);
+    send(res, 502, JSON.stringify({ result: 'error', errors: [{ detail: 'Falha ao contatar a MangaDex' }] }), {
       'Content-Type': 'application/json',
     });
   }

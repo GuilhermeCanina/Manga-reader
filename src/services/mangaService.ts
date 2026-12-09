@@ -202,9 +202,12 @@ export const getChapterSequence = async (mangaId: string, language: string): Pro
 
 export const errorMessage = (error: unknown): string => {
   if (axios.isAxiosError(error)) {
-    if (error.response?.status === 404) return 'Conteúdo não encontrado na MangaDex.';
-    if (error.response?.status === 429) return 'Muitas requisições. Aguarde alguns segundos e tente novamente.';
+    const status = error.response?.status;
+    if (status === 404) return 'Conteúdo não encontrado na MangaDex.';
+    if (status === 429) return 'Muitas requisições. Aguarde alguns segundos e tente novamente.';
     if (!error.response) return 'Não foi possível conectar à API. Verifique sua conexão.';
+    const detail = (error.response.data as any)?.errors?.[0]?.detail;
+    return `Erro ${status} ao carregar os dados da MangaDex${detail ? `: ${detail}` : '.'}`;
   }
   return 'Ocorreu um erro ao carregar os dados da MangaDex.';
 };
