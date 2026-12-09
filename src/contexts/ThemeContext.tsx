@@ -1,30 +1,53 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { Language } from '../services/mangaService';
 
-interface ThemeContextProps {
+// Preferências do usuário (tema, idioma dos capítulos, economia de dados),
+// persistidas no localStorage.
+interface Settings {
   darkMode: boolean;
-  toggleDarkMode: () => void;
+  language: Language;
+  dataSaver: boolean;
 }
 
-const ThemeContext = createContext<ThemeContextProps | undefined>(undefined);
+interface SettingsContextProps extends Settings {
+  toggleDarkMode: () => void;
+  setLanguage: (language: Language) => void;
+  setDataSaver: (value: boolean) => void;
+}
 
-export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [darkMode, setDarkMode] = useState<boolean>(true);
+const KEY = 'manga-reader:settings';
+const defaults: Settings = { darkMode: true, language: 'pt-br', dataSaver: false };
 
-  const toggleDarkMode = () => {
-    setDarkMode((prevMode) => !prevMode);
-  };
-
-  return (
-    <ThemeContext.Provider value={{ darkMode, toggleDarkMode }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+const load = (): Settings => {
+  try {
+    return { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
+  } catch {
+    return defaults;
+  }
 };
 
-export const useTheme = (): ThemeContextProps => {
+const ThemeContext = createContext<SettingsContextProps | undefined>(undefined);
+
+export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [settings, setSettings] = useState<Settings>(load);
+
+  useEffect(() => {
+    localStorage.setItem(KEY, JSON.stringify(settings));
+    document.documentElement.dataset.theme = settings.darkMode ? 'dark' : 'light';
+  }, [settings]);
+
+  const value: SettingsContextProps = {
+    ...settings,
+    toggleDarkMode: () => setSettings((s) => ({ ...s, darkMode: !s.darkMode })),
+    setLanguage: (language) => setSettings((s) => ({ ...s, language })),
+    setDataSaver: (dataSaver) => setSettings((s) => ({ ...s, dataSaver })),
+  };
+
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+};
+
+export const useTheme = (): SettingsContextProps => {
   const context = useContext(ThemeContext);
-  if (!context) {
-    throw new Error('useTheme must be used within a ThemeProvider');
-  }
+  if (!context) throw new Error('useTheme must be used within a ThemeProvider');
   return context;
 };

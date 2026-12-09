@@ -1,37 +1,47 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { getLibrary, removeFromLibrary } from './libraryUtils';
+import { MangaCard } from './common';
 import './Library.css';
-import { getLibrary } from './libraryUtils';
 
 const Library: React.FC = () => {
-  const [library, setLibrary] = useState<any[]>([]);
+  const [library, setLibrary] = useState(getLibrary);
 
-  useEffect(() => {
-   
-    const fetchLibrary = async () => {
-      const fetchedLibrary = await getLibrary();
-      setLibrary(fetchedLibrary);
-    };
-
-    fetchLibrary();
-  }, []);
+  const remove = (id: string) => {
+    removeFromLibrary(id);
+    setLibrary(getLibrary());
+  };
 
   return (
-    <div className="library">
-      <h2>Biblioteca</h2>
+    <div className="page library">
+      <h1>Biblioteca</h1>
       {library.length === 0 ? (
-        <p>Você ainda não adicionou nenhum mangá à biblioteca.</p>
+        <div className="status">
+          <p>Você ainda não adicionou nenhum mangá à biblioteca.</p>
+          <Link className="btn btn-primary" to="/explore">
+            Explorar mangás
+          </Link>
+        </div>
       ) : (
         <div className="manga-grid">
-          {library.map(manga => (
-            <div key={manga.id} className="manga-card">
-              <img 
-                src={manga.coverUrl || '/path-to-placeholder-image.jpg'} 
-                alt={manga.title} 
-                className="manga-cover" 
+          {library.map((manga) => (
+            <div key={manga.id} className="library-item">
+              <MangaCard
+                id={manga.id}
+                title={manga.title}
+                cover={manga.coverUrl}
+                subtitle={manga.lastChapterLabel ? `Parou em: ${manga.lastChapterLabel}` : 'Não iniciado'}
               />
-              <h3>{manga.title}</h3>
-              <Link to={`/manga/${manga.id}`} className="details-link">Ver Detalhes</Link>
+              <div className="library-actions">
+                {manga.lastChapterId && (
+                  <Link className="btn btn-small btn-primary" to={`/manga/${manga.id}/chapter/${manga.lastChapterId}`}>
+                    Continuar
+                  </Link>
+                )}
+                <button className="btn btn-small" onClick={() => remove(manga.id)} aria-label={`Remover ${manga.title}`}>
+                  Remover
+                </button>
+              </div>
             </div>
           ))}
         </div>

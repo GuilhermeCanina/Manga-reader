@@ -1,148 +1,144 @@
-.manga-details-container {
+.details {
+  position: relative;
+}
+
+.details-backdrop {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 100vw;
+  height: 360px;
+  transform: translateX(-50%);
+  z-index: -1;
+  background-size: cover;
+  background-position: center 25%;
+  filter: blur(40px) brightness(0.45);
+  opacity: 0.8;
+  mask-image: linear-gradient(to bottom, #000 30%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent);
+}
+
+.details-header {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 20px;
-  background-color: #1c1c1e;
-  color: white;
+  gap: 2rem;
+  padding-top: 1.5rem;
 }
 
-.manga-cover {
+.details-cover {
+  width: 230px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  flex-shrink: 0;
+}
+
+.details-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.details-info h1 {
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+}
+
+.details-info .tags {
+  margin: 1rem 0;
+}
+
+.details-actions {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 0.6rem;
 }
 
-.cover-image {
-  width: 200px;
-  height: auto;
-  border-radius: 10px;
-  margin-bottom: 10px;
-}
-
-.favorite-button {
-  background-color: #5c6ac4;
-  color: white;
-  padding: 10px;
-  border: none;
-  border-radius: 5px;
+.details-description {
+  margin: 1.25rem 0 0;
+  line-height: 1.6;
+  white-space: pre-line;
   cursor: pointer;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
-.manga-info {
-  text-align: center;
-  margin-bottom: 20px;
+.details-description.expanded {
+  -webkit-line-clamp: unset;
 }
 
-.tags {
+.chapters-header {
   display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin: 10px 0;
-}
-
-.tag {
-  background-color: #5c6ac4;
-  padding: 5px 10px;
-  border-radius: 5px;
-}
-
-.manga-status {
-  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  margin: 10px 0;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.chapters-header h2 {
+  margin: 0;
+}
+
+.chapters-controls {
+  display: flex;
+  gap: 0.6rem;
 }
 
 .chapter-list {
-  width: 100%;
-  max-width: 600px;
-  background-color: #2c2c2e;
-  padding: 20px;
-  border-radius: 10px;
-  margin-bottom: 20px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.chapter-list li + li {
+  border-top: 1px solid var(--border);
 }
 
 .chapter-item {
   display: flex;
   justify-content: space-between;
-  padding: 10px;
-  background-color: #3a3a3c;
-  margin-bottom: 10px;
-  border-radius: 5px;
+  gap: 1rem;
+  padding: 0.85rem 1.1rem;
+  background: var(--surface);
+  color: var(--text);
+  transition: background 0.15s ease;
 }
 
-.related-mangas {
-  width: 100%;
-  max-width: 600px;
+.chapter-item:hover {
+  background: var(--surface-2);
 }
 
-.related-manga-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin: 10px;
+.chapter-item.last-read {
+  border-left: 3px solid var(--accent);
 }
 
-.related-manga-item img {
-  width: 120px;
-  height: auto;
-  border-radius: 5px;
+.chapter-meta {
+  font-size: 0.82rem;
+  white-space: nowrap;
 }
 
-.related-manga-item p {
-  margin-top: 5px;
-  color: #ddd;
-}
+@media (max-width: 700px) {
+  .details-header {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
 
-button {
-  background-color: #282c34;
-  color: white;
-  border: 2px solid #61dafb;
-  padding: 10px 20px;
-  font-size: 16px;
-  cursor: pointer;
-  border-radius: 5px;
-  transition: background-color 0.3s, transform 0.2s;
-  margin-top: 20px;
-}
+  .details-cover {
+    width: 170px;
+  }
 
-button:hover {
-  background-color: #61dafb;
-  color: #282c34;
-  transform: scale(1.05);
-}
+  .details-info .tags,
+  .details-actions {
+    justify-content: center;
+  }
 
-button:active {
-  background-color: #1f4d66;
-  transform: scale(0.98);
-}
-
-
-.pagination {
-  display: flex;
-  justify-content: center;
-  margin-top: 20px;
-}
-
-.pagination button {
-  background-color: #282c34;
-  color: white;
-  border: 1px solid #444;
-  padding: 8px 12px;
-  margin: 0 5px;
-  cursor: pointer;
-  font-size: 16px;
-  transition: background-color 0.3s;
-}
-
-.pagination button:hover {
-  background-color: #61dafb;
-}
-
-.pagination button.active {
-  background-color: #61dafb;
-  color: #282c34;
-  font-weight: bold;
-  border: 1px solid #61dafb;
+  .chapter-item {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
 }
