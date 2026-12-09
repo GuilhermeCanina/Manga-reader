@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, Check, ChevronLeft, ChevronRight, ExternalLink, Play, Plus } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { getChapters, getManga, Language } from '../services/mangaService';
 import { useTheme } from '../contexts/ThemeContext';
@@ -73,15 +74,16 @@ const MangaDetails: React.FC = () => {
           </div>
           <div className="details-actions">
             <button className={`btn ${inLibrary ? '' : 'btn-primary'}`} onClick={toggleLibrary}>
-              {inLibrary ? '✓ Na biblioteca' : '+ Adicionar à biblioteca'}
+              {inLibrary ? <Check size={16} /> : <Plus size={16} />}
+              {inLibrary ? 'Na biblioteca' : 'Adicionar à biblioteca'}
             </button>
             {lastRead?.lastChapterId && (
               <Link className="btn btn-primary" to={`/manga/${id}/chapter/${lastRead.lastChapterId}`}>
-                Continuar: {lastRead.lastChapterLabel}
+                <Play size={16} /> Continuar: {lastRead.lastChapterLabel}
               </Link>
             )}
             <a className="btn" href={`https://mangadex.org/title/${id}`} target="_blank" rel="noreferrer">
-              Ver na MangaDex ↗
+              Ver na MangaDex <ExternalLink size={16} />
             </a>
           </div>
           {m.description && (
@@ -104,7 +106,8 @@ const MangaDetails: React.FC = () => {
                 setOrder(order === 'asc' ? 'desc' : 'asc');
                 setPage(1);
               }}>
-              {order === 'asc' ? '↑ Mais antigos' : '↓ Mais recentes'}
+              {order === 'asc' ? <ArrowUpNarrowWide size={16} /> : <ArrowDownWideNarrow size={16} />}
+              {order === 'asc' ? 'Mais antigos' : 'Mais recentes'}
             </button>
           </div>
         </div>
@@ -142,13 +145,13 @@ const MangaDetails: React.FC = () => {
         {totalPages > 1 && (
           <div className="pagination">
             <button className="btn" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-              ← Anterior
+              <ChevronLeft size={16} /> Anterior
             </button>
             <span>
               Página {page} de {totalPages}
             </span>
             <button className="btn" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>
-              Próxima →
+              Próxima <ChevronRight size={16} />
             </button>
           </div>
         )}

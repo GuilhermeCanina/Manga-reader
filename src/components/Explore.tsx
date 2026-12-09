@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { listMangas, MangaOrder } from '../services/mangaService';
 import { useTheme } from '../contexts/ThemeContext';
@@ -106,13 +107,13 @@ const Explore: React.FC = () => {
       {totalPages > 1 && (
         <div className="pagination">
           <button className="btn" disabled={page <= 1} onClick={() => update({ page: String(page - 1) })}>
-            ← Anterior
+            <ChevronLeft size={16} /> Anterior
           </button>
           <span>
             Página {page} de {totalPages}
           </span>
           <button className="btn" disabled={page >= totalPages} onClick={() => update({ page: String(page + 1) })}>
-            Próxima →
+            Próxima <ChevronRight size={16} />
           </button>
         </div>
       )}

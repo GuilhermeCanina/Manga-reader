@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Play, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getLibrary, removeFromLibrary } from './libraryUtils';
 import { MangaCard } from './common';
@@ -35,11 +36,11 @@ const Library: React.FC = () => {
               <div className="library-actions">
                 {manga.lastChapterId && (
                   <Link className="btn btn-small btn-primary" to={`/manga/${manga.id}/chapter/${manga.lastChapterId}`}>
-                    Continuar
+                    <Play size={14} /> Continuar
                   </Link>
                 )}
                 <button className="btn btn-small" onClick={() => remove(manga.id)} aria-label={`Remover ${manga.title}`}>
-                  Remover
+                  <Trash2 size={14} /> Remover
                 </button>
               </div>
             </div>

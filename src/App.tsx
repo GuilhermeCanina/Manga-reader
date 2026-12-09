@@ -1,4 +1,5 @@
 import React from 'react';
+import { BookOpen } from 'lucide-react';
 import { BrowserRouter as Router, NavLink, Route, Routes } from 'react-router-dom';
 import Home from './components/Home';
 import Library from './components/Library';
@@ -24,7 +25,7 @@ const App: React.FC = () => (
     <Router>
       <nav className="navbar">
         <NavLink to="/" className="brand">
-          漫画 <span>Manga Reader</span>
+          <BookOpen size={22} /> <span>Manga Reader</span>
         </NavLink>
         <div className="nav-links">
           <NavLink to="/" end>
