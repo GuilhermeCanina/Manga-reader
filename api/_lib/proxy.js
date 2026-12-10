@@ -24,15 +24,14 @@ async function handleApi(req, res) {
   try {
     const url = new URL(req.url || '/', 'http://localhost');
 
-    // Na Vercel, a rota catch-all (api/md/[...path].js) pode chegar como
-    // /api/md/[...path]?path=manga&path=<id> — o caminho real vem no parâmetro.
-    const injected = url.searchParams.getAll('path').concat(url.searchParams.getAll('...path'));
+    // Na Vercel o vercel.json reescreve /api/md/<caminho> para /api/md?path=<caminho>;
+    // no dev server (setupProxy) o caminho chega direto na URL.
+    const injected = url.searchParams.getAll('path').join('/');
     let path = url.pathname.replace(/^\/api\/md/, '');
-    if (!path || path === '/' || path.includes('[')) path = `/${injected.join('/')}`;
+    if (!path || path === '/') path = `/${injected.replace(/^\/+/, '')}`;
 
-    // Não repassa à MangaDex o parâmetro injetado pela Vercel (ela recusa parâmetros desconhecidos).
+    // Não repassa à MangaDex o parâmetro do rewrite (ela recusa parâmetros desconhecidos).
     url.searchParams.delete('path');
-    url.searchParams.delete('...path');
     const query = url.searchParams.toString();
 
     const upstream = await fetch(`${API_ORIGIN}${path}${query ? `?${query}` : ''}`, {

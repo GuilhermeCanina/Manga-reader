@@ -24,7 +24,7 @@ das obras, ler capítulos no navegador e montar uma biblioteca pessoal.
 ```
 api/                      Funções serverless (Vercel)
   _lib/proxy.js           Lógica do proxy, compartilhada com o dev server
-  md/[...path].js         /api/md/*   → https://api.mangadex.org/*
+  md.js                   /api/md/*   → https://api.mangadex.org/* (via rewrite no vercel.json)
   image.js                /api/image  → capas e páginas (hosts da MangaDex permitidos)
 src/
   services/mangaService.ts  Camada de acesso à API: tipagem, mapeamento e endpoints
