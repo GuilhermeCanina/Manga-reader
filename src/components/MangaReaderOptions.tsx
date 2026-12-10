@@ -1,4 +1,5 @@
 import React from 'react';
+import { ArrowLeft, ArrowRight, Feather, FileText, Image, MoveHorizontal, MoveVertical, ScrollText } from 'lucide-react';
 import './MangaReaderOptions.css';
 
 export interface ReaderOptions {
@@ -22,18 +23,22 @@ const MangaReaderOptions: React.FC<Props> = ({ options, dataSaver, onChange, onT
       className="btn"
       onClick={() => onChange({ ...options, mode: options.mode === 'single' ? 'long-strip' : 'single' })}
     >
-      {options.mode === 'single' ? '📄 Página única' : '📜 Rolagem contínua'}
+      {options.mode === 'single' ? <FileText size={16} /> : <ScrollText size={16} />}
+      {options.mode === 'single' ? 'Página única' : 'Rolagem contínua'}
     </button>
     <button className="btn" onClick={() => onChange({ ...options, fit: options.fit === 'width' ? 'height' : 'width' })}>
-      {options.fit === 'width' ? '↔ Ajustar à largura' : '↕ Ajustar à altura'}
+      {options.fit === 'width' ? <MoveHorizontal size={16} /> : <MoveVertical size={16} />}
+      {options.fit === 'width' ? 'Ajustar à largura' : 'Ajustar à altura'}
     </button>
     {options.mode === 'single' && (
       <button className="btn" onClick={() => onChange({ ...options, rightToLeft: !options.rightToLeft })}>
-        {options.rightToLeft ? '← Direita p/ esquerda' : '→ Esquerda p/ direita'}
+        {options.rightToLeft ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}
+        {options.rightToLeft ? 'Direita p/ esquerda' : 'Esquerda p/ direita'}
       </button>
     )}
     <button className={`btn ${dataSaver ? 'btn-primary' : ''}`} onClick={onToggleDataSaver}>
-      {dataSaver ? '🪶 Economia de dados' : '🖼 Qualidade original'}
+      {dataSaver ? <Feather size={16} /> : <Image size={16} />}
+      {dataSaver ? 'Economia de dados' : 'Qualidade original'}
     </button>
   </div>
 );

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { ChevronLeft, ChevronRight, List } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { getChapter, getChapterPages, getChapterSequence, proxiedImage } from '../services/mangaService';
 import { useTheme } from '../contexts/ThemeContext';
@@ -107,13 +108,13 @@ const ChapterReader: React.FC = () => {
   const chapterNav = (
     <div className="reader-nav">
       <button className="btn" disabled={!prevChapter} onClick={() => navigate(`/manga/${mangaId}/chapter/${prevChapter}`)}>
-        ← Capítulo anterior
+        <ChevronLeft size={16} /> Capítulo anterior
       </button>
       <Link className="btn" to={`/manga/${mangaId}`}>
-        Lista de capítulos
+        <List size={16} /> Lista de capítulos
       </Link>
       <button className="btn" disabled={!nextChapter} onClick={() => navigate(`/manga/${mangaId}/chapter/${nextChapter}`)}>
-        Próximo capítulo →
+        Próximo capítulo <ChevronRight size={16} />
       </button>
     </div>
   );
